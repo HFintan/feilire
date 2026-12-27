@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="ga">
+<head>
+  <meta charset="UTF-8">
+  <title>Féilire Imeachtaí</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Imeachtaí as Gaeilge i nGaillimh: ciorcail chomhrá, clubanna leabhar, drámaí, ceol agus eile. Irish-language events in Galway.">
+
+  <style>
+    /* ---------- Body & Container ---------- */
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.5;
+      background: linear-gradient(160deg, #f0f8ff 0%, #e6f7ff 100%);
+      margin: 0;
+      padding: 0;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 2rem auto;
+      padding: 0 1rem 2rem 1rem;
+      background: #fff;
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+
+    h1 {
+      text-align: center;
+      margin: 2rem 0 0.5rem;
+      color: #004080;
+    }
+
+    .muted {
+      text-align: center;
+      color: #666;
+      font-size: 0.9rem;
+      margin-bottom: 1.5rem;
+    }
+
+    /* ---------- Filters ---------- */
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+      justify-content: center;
+      margin-bottom: 1rem;
+    }
+
+    fieldset {
+      border: 1px solid #ddd;
+      padding: 0.8rem 1rem;
+      min-width: 220px;
+      box-sizing: border-box;
+      border-radius: 6px;
+      background: #f9f9f9;
+    }
+
+    legend {
+      font-weight: bold;
+      color: #004080;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 0.3rem;
+      cursor: pointer;
+    }
+
+    select {
+      width: 100%;
+      padding: 0.4rem;
+      font-size: 1rem;
+      border-radius: 4px;
+    }
+
+    .actions {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    button {
+      padding: 0.5rem 1.2rem;
+      font-size: 1rem;
+      cursor: pointer;
+      border: none;
+      border-radius: 4px;
+      background-color: #004080;
+      color: #fff;
+      transition: background-color 0.2s;
+    }
+
+    button:hover {
+      background-color: #0066cc;
+    }
+
+    .add-event {
+      display: inline-block;
+      padding: 0.5rem 1.2rem;
+      border-radius: 4px;
+      background-color: #004080;
+      color: #fff;
+      text-decoration: none;
+    }
+
+    .add-event:hover {
+      background-color: #0066cc;
+    }
+
+    /* ---------- Table ---------- */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1rem;
+      font-size: 0.95rem;
+    }
+
+    th, td {
+      padding: 0.6rem;
+      vertical-align: top;
+      overflow-wrap: anywhere;
+      text-align: left;
+    }
+
+    th {
+      background: #f4f4f4;
+      color: #004080;
+    }
+
+    th.date-col, td.date-col,
+    th.time-col, td.time-col {
+      white-space: nowrap;  /* keep date and hh:mm on one line */
+      width: 1%;            /* shrink column to fit content */
+    }
+
+    /* Each event is its own <tbody>, so its note stays with it */
+    tbody.event:nth-of-type(even) {
+      background: #fafafa;
+    }
+
+    /* Lines between events only, none between columns */
+    table, #events tbody {
+      border: 1px solid #ddd;
+    }
+
+    tbody.has-note tr:first-child td {
+      padding-bottom: 0.2rem;
+    }
+
+    td.note {
+      padding-top: 0;
+      color: #555;
+      font-size: 0.9em;
+      overflow-wrap: anywhere;
+    }
+
+    .weekday {
+      display: inline-block;
+      min-width: 3em;
+    }
+
+    /* ---------- Form iframe ---------- */
+    .form-wrapper {
+      margin-top: 3rem;
+      width: 100%;
+    }
+
+    .form-wrapper iframe {
+      width: 100%;
+      min-height: 80vh;
+      border: none;
+      border-radius: 6px;
+    }
+
+/* ---------- Responsive ---------- */
+  @media (max-width: 600px) {
+    .filters {
+      flex-direction: column;
+      align-items: center;
+    }
+
+    fieldset {
+      width: 100%;
+      max-width: 320px;
+    }
+
+    /* --------- New: smaller fonts on phone --------- */
+    table {
+      font-size: 0.8rem;  /* smaller table text */
+    }
+
+    h1 {
+      font-size: 1.5rem;  /* smaller heading */
+    }
+
+    .muted {
+      font-size: 0.8rem;  /* smaller instructions */
+    }
+
+    fieldset {
+      font-size: 0.85rem;  /* smaller filter labels */
+    }
+
+    button {
+      font-size: 0.85rem;  /* smaller buttons */
+      padding: 0.4rem 1rem;
+    }
+  }
+    
+  </style>
+
+  <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+</head>
+
+<body>
+<div class="container">
+
+  <h1>Imeachtaí as Gaeilge i nGaillimh</h1>
+  <p class="actions"><a class="add-event" href="#foirm">Cuir imeacht leis an liosta</a></p>
+  <p class="muted">
+    Is féidir imeacht a chlárú leis an bhfoirm ag bun an leathanaigh.<br><br>
+    Ní fhógraítear imeachtaí ar-líne anseo, nó ranganna Gaeilge a gcaithfear íoc astu.<br><br>
+    Ba cheart go mbeadh tuismitheoirí/caomhnóirí i láthair d'imeachtaí le haghaidh páistí scoile.<br><br>
+    Más gá aon rud a athrú - msh, má dhéanann tú botún, nó má bhriseann an suíomh - cuirigí rphost chuig feilire[ponc]gaillimh[ag]gmail[ponc]com. 
+    <br><br><br>
+    <i>Ní ghlacfar le freagracht as aon chur amú ama, airgid, gortú nó bás, argóintí nó croíthe briste ag eascairt ó bhotúin ar bith sa liosta thíos.</i>
+  </p>
+
+  <!-- Filters -->
+  <div class="filters">
+    <fieldset id="levelFilter">
+      <legend>Leibhéal Gaeilge</legend>
+      <label><input type="checkbox" value="Dátheangach"> Dátheangach</label>
+      <label><input type="checkbox" value="Bonnleibhéal"> Bonnleibhéal</label>
+      <label><input type="checkbox" value="Meánleibhéal"> Meánleibhéal</label>
+      <label><input type="checkbox" value="Ardleibhéal"> Ardleibhéal</label>
+    </fieldset>
+
+    <fieldset id="ageFilter">
+      <legend>Aoisghrúpa</legend>
+      <label><input type="checkbox" value="Páistí réamhscoile (le tuismitheoirí/caomhnóirí leo)"> Páistí réamhscoile</label>
+      <label><input type="checkbox" value="Páistí bunscoile (le tuismitheoirí/caomhnóirí leo)"> Páistí bunscoile</label>
+      <label><input type="checkbox" value="Páistí meánscoile (le tuismitheoirí/caomhnóirí leo)"> Páistí meánscoile</label>
+      <label><input type="checkbox" value="Daoine fásta"> Daoine fásta</label>
+      <label><input type="checkbox" value="Mic léinn amháin"> Mic léinn amháin</label>
+    </fieldset>
+
+    <fieldset>
+      <legend>Ceantar</legend>
+      <select id="ceantarSelect">
+        <option value="">Gach ceantar</option>
+        <option>Baile Átha an Rí</option>
+        <option>Baile Locha Riach</option>
+        <option>Bearna agus Cnoc na Cathrach</option>
+        <option>Cathair na Gaillimhe</option>
+        <option>Ceantar na nOileán</option>
+        <option>An Cheathrú Rua</option>
+        <option>An Clochán</option>
+        <option>Cois Fharraige</option>
+        <option>Conamara Láir</option>
+        <option>Conamara Thuaidh</option>
+        <option>Corr na Móna</option>
+        <option>Dúiche Sheoigheach agus Tuar Mhic Éadaigh</option>
+        <option>An tEachréidh</option>
+        <option>Maigh Cuilinn</option>
+        <option>Oileáin Árann</option>
+        <option>Oirthear Chathair na Gaillimhe</option>
+        <option>Tuaim</option>
+      </select>
+    </fieldset>
+  </div>
+
+  <!-- Apply Filter -->
+  <div class="actions">
+    <button id="applyFilter">Scag</button>
+  </div>
+
+  <!-- Events Table -->
+  <table id="events">
+    <thead>
+      <tr>
+        <th class="date-col">Dáta</th>
+        <th>Teideal</th>
+        <th class="time-col">Am</th>
+        <th>Seoladh</th>
+      </tr>
+    </thead>
+  </table>
+
+  <!-- Google Form -->
+  <div class="form-wrapper" id="foirm">
+    <iframe
+      src="https://docs.google.com/forms/d/e/1FAIpQLSee8lpy1NaWNO3F6Cmm5YiIx-9UuZzd9gtgzOsnvk_0OYbIGQ/viewform?embedded=true"
+      loading="lazy"
+      title="Foirm Imeachtaí">
+      Loading…
+    </iframe>
+  </div>
+
+</div> <!-- end of .container -->
+
+<script>
+const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRa8NU6x7B_AZNcibBPSbqucyEX8tTf83ejnLgtHFdaQzqh4bsRNRv38YdMaMMMTaaKQ8pZ8YthEjg5/pub?gid=2075484807&single=true&output=csv";
+
+const WEEKDAYS = ["Domh", "Luan", "Máirt", "Céad", "Déar", "Aoine", "Sath"];
+
+let allRows = [];
+let loadState = "loading";
+
+/* ---------- Dates and times ---------- */
+function normalizeTime(value) {
+  const text = String(value || "").trim();
+  if (!text) return "";
+
+  const m = text.match(/^(\d{1,2}):(\d{2})(?::\d{2})?\s*([ap]m)?/i);
+  if (m) {
+    let h = Number(m[1]);
+    const half = (m[3] || "").toLowerCase();
+    if (half === "pm" && h < 12) h += 12;
+    if (half === "am" && h === 12) h = 0;
+    return `${String(h).padStart(2, "0")}:${m[2]}`;
+  }
+
+  const num = Number(text); // time stored as a fraction of a day
+  if (!isNaN(num)) {
+    const total = Math.round(num * 24 * 60);
+    return `${String(Math.floor(total / 60)).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
+  }
+  return "";
+}
+
+// "5/3/2027" -> "2027-03-05", or "" if it isn't a real date
+function isoDate(euDate) {
+  const m = String(euDate || "").trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+  if (!m) return "";
+  const [day, month, year] = [Number(m[1]), Number(m[2]), Number(m[3])];
+  const d = new Date(Date.UTC(year, month - 1, day));
+  if (d.getUTCMonth() !== month - 1 || d.getUTCDate() !== day) return "";
+  return d.toISOString().slice(0, 10);
+}
+
+// Today's date in Ireland, wherever the visitor is
+function todayInIreland() {
+  const parts = {};
+  new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Europe/Dublin", year: "numeric", month: "2-digit", day: "2-digit"
+  }).formatToParts(new Date()).forEach(p => { parts[p.type] = p.value; });
+  return `${parts.year}-${parts.month}-${parts.day}`;
+}
+
+/* ---------- Links and notes ---------- */
+// Returns a safe web address, or "" if it can't be used
+function cleanLink(raw) {
+  let text = String(raw || "").trim();
+  if (!text) return "";
+  text = text.replace(/^(?:https?:\/\/)+(?=https?:\/\/)/i, ""); // https://https://
+  if (/^[\w-]+(\.[\w-]+)+([\/?#]|$)/.test(text)) text = "https://" + text; // www.example.ie
+  try {
+    const url = new URL(text);
+    if (!["https:", "http:"].includes(url.protocol)) return "";
+    if (!url.hostname.includes(".")) return "";
+    return url.href;
+  } catch {
+    return "";
+  }
+}
+
+// New events use "Nasc" and "Nóta gearr". Older ones have both mixed
+// together, sometimes as HTML, in "Tuilleadh Eolais".
+function getLinkAndNote(row) {
+  let link = cleanLink(row["Nasc"]);
+  let note = (row["Nóta gearr"] || "").trim();
+
+  const old = (row["Tuilleadh Eolais"] || "").trim();
+  if (old && !note) {
+    const doc = new DOMParser().parseFromString(old, "text/html");
+    const a = doc.querySelector("a[href]");
+    note = doc.body.textContent.trim();
+    if (a) {
+      const oldLink = cleanLink(a.getAttribute("href"));
+      if (!link) link = oldLink;
+      if (oldLink && note === a.textContent.trim()) note = ""; // nothing but a link
+    }
+  }
+  return { link, note };
+}
+
+/* ---------- Fetch CSV ---------- */
+fetch(CSV_URL)
+  .then(r => {
+    if (!r.ok) throw new Error(`CSV: ${r.status}`);
+    return r.text();
+  })
+  .then(csv => {
+    allRows = Papa.parse(csv, { header: true, skipEmptyLines: true }).data;
+    loadState = "ready";
+    renderTable();
+  })
+  .catch(err => {
+    console.error(err);
+    loadState = "failed";
+    renderTable();
+  });
+
+/* ---------- Render Table ---------- */
+function addCell(tr, content, className) {
+  const td = document.createElement("td");
+  if (className) td.className = className;
+  td.append(content); // strings are added as plain text, never as HTML
+  tr.append(td);
+  return td;
+}
+
+function showMessage(table, text) {
+  const tbody = document.createElement("tbody");
+  addCell(tbody.insertRow(), text).colSpan = 4;
+  table.append(tbody);
+}
+
+function eventBody(row, iso) {
+  const { link, note } = getLinkAndNote(row);
+  const tbody = document.createElement("tbody");
+  tbody.className = note ? "event has-note" : "event";
+  const tr = tbody.insertRow();
+
+  const [y, m, d] = iso.split("-");
+  const weekday = document.createElement("span");
+  weekday.className = "weekday";
+  weekday.textContent = WEEKDAYS[new Date(iso + "T00:00Z").getUTCDay()];
+  addCell(tr, weekday, "date-col").append(` ${d}/${m}`);
+
+  const title = (row["Teideal an imeachta"] || "").trim();
+  if (link) {
+    const a = document.createElement("a");
+    a.href = link;
+    a.textContent = title;
+    a.rel = "nofollow";
+    addCell(tr, a);
+  } else {
+    addCell(tr, title);
+  }
+
+  addCell(tr, normalizeTime(row["Am an imeachta"]), "time-col");
+  addCell(tr, (row["Seoladh an imeachta"] || "").trim());
+
+  if (note) {
+    const noteRow = tbody.insertRow();
+    addCell(noteRow, "", "note"); // empty cell under the date, so the note lines up with the title
+    addCell(noteRow, note, "note").colSpan = 3;
+  }
+  return tbody;
+}
+
+function renderTable() {
+  if (loadState === "loading") return;
+
+  const table = document.getElementById("events");
+  table.querySelectorAll("tbody").forEach(t => t.remove());
+
+  if (loadState === "failed") {
+    showMessage(table, "Níorbh fhéidir na himeachtaí a lódáil. Bain triail eile as ar ball.");
+    return;
+  }
+
+  const levels = Array.from(document.querySelectorAll("#levelFilter input:checked")).map(i => i.value);
+  const ages = Array.from(document.querySelectorAll("#ageFilter input:checked")).map(i => i.value);
+  const area = document.getElementById("ceantarSelect").value;
+  const today = todayInIreland();
+  const list = value => (value || "").split(",").map(s => s.trim());
+
+  // Approved events from today onwards, soonest first
+  const upcoming = allRows
+    .filter(row => (row.Approved || "").trim().toLowerCase() === "true")
+    .map(row => ({ row, iso: isoDate(row["Dáta an imeachta"]) }))
+    .filter(e => e.iso && e.iso >= today)
+    .sort((a, b) =>
+      (a.iso + normalizeTime(a.row["Am an imeachta"]))
+        .localeCompare(b.iso + normalizeTime(b.row["Am an imeachta"])));
+
+  const shown = upcoming.filter(({ row }) => {
+    if (levels.length && !list(row["Imeacht oiriúnach le haghaidh cén caighdeán Gaeilge?"]).some(x => levels.includes(x))) return false;
+    if (ages.length && !list(row["Imeacht oiriúnach do cén aoisghrúpa?"]).some(x => ages.includes(x))) return false;
+    if (area && area !== (row["Ceantar"] || "").trim()) return false;
+    return true;
+  });
+
+  if (!upcoming.length) {
+    showMessage(table, "Níl aon imeacht ar an liosta faoi láthair. An bhfuil ceann agat? Cuir leis an liosta é!");
+  } else if (!shown.length) {
+    showMessage(table, "Níl imeacht ar bith a chomhlíonann na scagairí seo.");
+  } else {
+    shown.forEach(({ row, iso }) => table.append(eventBody(row, iso)));
+  }
+}
+
+/* ---------- Apply Filters ---------- */
+document.getElementById("applyFilter").addEventListener("click", renderTable);
+</script>
+</body>
+</html>
