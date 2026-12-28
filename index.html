@@ -14,6 +14,14 @@
       font-display: swap;
     }
 
+    @font-face {
+      font-family: "Nunito";
+      src: url("https://cdn.jsdelivr.net/npm/@fontsource-variable/nunito@6.0.1/files/nunito-latin-wght-italic.woff2") format("woff2");
+      font-weight: 200 1000;
+      font-style: italic;
+      font-display: swap;
+    }
+
     /* ---------- Body & Container ---------- */
     body {
       font-family: "Nunito", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
@@ -60,10 +68,16 @@
       box-shadow: 0 4px 12px rgba(0,0,0,0.08);
     }
 
-    h1 {
+    header {
+      padding: 1.6rem 1rem 1.5rem;
+      background: #1f5135;
+      color: #fff;
       text-align: center;
-      margin: 0 0 1rem;
-      color: #1f5135;
+    }
+
+    h1 {
+      margin: 0 0 0.3rem;
+      line-height: 1.2;
     }
 
     .muted {
@@ -174,8 +188,9 @@
     }
 
     .tagline {
-      margin: -0.5rem 0 1.25rem;
-      text-align: center;
+      margin: 0;
+      font-size: 1.1rem;
+      font-style: italic;
     }
 
     .add-event:hover {
@@ -256,8 +271,11 @@
       margin-bottom: 0.8rem;
     }
 
+    header {
+      padding: 0.9rem 0.75rem 0.8rem;
+    }
+
     .tagline {
-      margin: -0.3rem 0 0.7rem;
       font-size: 0.9rem;
     }
 
@@ -310,7 +328,7 @@
 
     h1 {
       font-size: clamp(1.2rem, 6.1vw, 1.5rem);
-      margin-bottom: 0.6rem;
+      margin-bottom: 0.15rem;
     }
 
     .actions, .muted {
@@ -357,10 +375,13 @@
 </head>
 
 <body>
-<div class="container">
-
+<header>
   <h1>Imeachtaí as Gaeilge i nGaillimh</h1>
   <p class="tagline">Féilire d'imeachtaí as Gaeilge ar fud an chontae</p>
+</header>
+
+<div class="container">
+
   <p class="actions"><a class="add-event" href="#foirm">Cuir imeacht leis an liosta</a></p>
 
   <!-- Filters -->
