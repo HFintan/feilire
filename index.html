@@ -7,28 +7,63 @@
   <meta name="description" content="Imeachtaí as Gaeilge i nGaillimh: ciorcail chomhrá, clubanna leabhar, drámaí, ceol agus eile. Irish-language events in Galway.">
 
   <style>
+    @font-face {
+      font-family: "Nunito";
+      src: url("https://cdn.jsdelivr.net/npm/@fontsource-variable/nunito@6.0.1/files/nunito-latin-wght-normal.woff2") format("woff2");
+      font-weight: 200 1000;
+      font-display: swap;
+    }
+
     /* ---------- Body & Container ---------- */
     body {
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      font-family: "Nunito", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
       line-height: 1.5;
-      background: linear-gradient(160deg, #f0f8ff 0%, #e6f7ff 100%);
+      background: #eaf2ec;
       margin: 0;
       padding: 0;
     }
 
+    /* Thin frame around the whole page; it scrolls with the page */
+    body {
+      position: relative;
+      display: flow-root;
+      min-height: 100vh;
+      clip-path: inset(0 round 16px); /* rounded corners */
+    }
+
+    html {
+      background: #fff;
+    }
+
+    body::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border: 4px solid #1f5135;
+      border-radius: 16px;
+      pointer-events: none; /* taps go through to the page */
+      z-index: 10;
+    }
+
+    @media (min-width: 601px) {
+      body::after {
+        border-width: 7px; /* thicker on computers */
+      }
+    }
+
     .container {
       max-width: 1100px;
-      margin: 2rem auto;
-      padding: 0 1rem 2rem 1rem;
+      margin: 0 auto 2rem;
+      padding: 1.5rem 1rem 2rem 1rem;
       background: #fff;
-      border-radius: 8px;
+      border-radius: 0 0 8px 8px;
       box-shadow: 0 4px 12px rgba(0,0,0,0.08);
     }
 
     h1 {
       text-align: center;
-      margin: 2rem 0 0.5rem;
-      color: #004080;
+      margin: 0 0 1rem;
+      color: #1f5135;
     }
 
     .muted {
@@ -38,27 +73,52 @@
       margin-bottom: 1.5rem;
     }
 
+    .after-table {
+      margin-top: 1.5rem;
+    }
+
     /* ---------- Filters ---------- */
+    .filter-box {
+      max-width: 860px;
+      margin: 0 auto 1.5rem;
+      padding: 1rem 1.5rem 1.25rem;
+      border: 1px solid #cddbd1;
+      border-radius: 8px;
+      background: #f3f8f4;
+    }
+
+    h2 {
+      margin: 0 0 0.6rem;
+      font-size: 1.15rem;
+      color: #1f5135;
+    }
+
     .filters {
       display: flex;
       flex-wrap: wrap;
-      gap: 1.5rem;
-      justify-content: center;
-      margin-bottom: 1rem;
+      gap: 1rem 2.5rem;
     }
 
     fieldset {
-      border: 1px solid #ddd;
-      padding: 0.8rem 1rem;
-      min-width: 220px;
       box-sizing: border-box;
-      border-radius: 6px;
-      background: #f9f9f9;
+      min-width: 0;
+      margin: 0;
+      padding: 0;
+      border: 0;
+    }
+
+    .area {
+      flex: 1 1 260px;
+    }
+
+    #applyFilter {
+      align-self: flex-end;
     }
 
     legend {
+      padding: 0;
+      margin-bottom: 0.3rem;
       font-weight: bold;
-      color: #004080;
     }
 
     label {
@@ -79,32 +139,45 @@
       margin-bottom: 2rem;
     }
 
+    button, select {
+      font-family: inherit;
+    }
+
+    input[type="checkbox"] {
+      accent-color: #1f5135;
+    }
+
     button {
       padding: 0.5rem 1.2rem;
       font-size: 1rem;
       cursor: pointer;
       border: none;
       border-radius: 4px;
-      background-color: #004080;
+      background-color: #1f5135;
       color: #fff;
       transition: background-color 0.2s;
     }
 
     button:hover {
-      background-color: #0066cc;
+      background-color: #2f7350;
     }
 
     .add-event {
       display: inline-block;
       padding: 0.5rem 1.2rem;
       border-radius: 4px;
-      background-color: #004080;
+      background-color: #1f5135;
       color: #fff;
       text-decoration: none;
     }
 
+    .tagline {
+      margin: -0.5rem 0 1.25rem;
+      text-align: center;
+    }
+
     .add-event:hover {
-      background-color: #0066cc;
+      background-color: #2f7350;
     }
 
     /* ---------- Table ---------- */
@@ -124,7 +197,7 @@
 
     th {
       background: #f4f4f4;
-      color: #004080;
+      color: #1f5135;
     }
 
     th.date-col, td.date-col,
@@ -154,11 +227,6 @@
       overflow-wrap: anywhere;
     }
 
-    .weekday {
-      display: inline-block;
-      min-width: 3em;
-    }
-
     /* ---------- Form iframe ---------- */
     .form-wrapper {
       margin-top: 3rem;
@@ -174,14 +242,38 @@
 
 /* ---------- Responsive ---------- */
   @media (max-width: 600px) {
-    .filters {
-      flex-direction: column;
-      align-items: center;
+    /* Level and age side by side; area and button underneath */
+    .filter-box {
+      padding: 0.6rem 0.75rem 0.75rem;
+      margin-bottom: 0.8rem;
     }
 
-    fieldset {
-      width: 100%;
-      max-width: 320px;
+    .tagline {
+      margin: -0.3rem 0 0.7rem;
+      font-size: 0.9rem;
+    }
+
+    h2 {
+      font-size: 1rem;
+      margin-bottom: 0.3rem;
+    }
+
+    .filters {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.6rem 0.5rem;
+    }
+
+    #levelFilter, #ageFilter {
+      grid-column: span 2;
+    }
+
+    .area {
+      grid-column: span 3;
+    }
+
+    #applyFilter {
+      padding: 0.5rem 0;
     }
 
     /* --------- New: smaller fonts on phone --------- */
@@ -195,6 +287,44 @@
 
     .muted {
       font-size: 0.8rem;  /* smaller instructions */
+    }
+
+    /* Tighter gaps, so the first events show without scrolling */
+    .container {
+      margin-top: 0;
+      padding-top: 1rem;
+      border-radius: 0;
+    }
+
+    h1 {
+      font-size: clamp(1.2rem, 6.1vw, 1.5rem);
+      margin-bottom: 0.6rem;
+    }
+
+    .actions, .muted {
+      margin-top: 0;
+      margin-bottom: 0.8rem;
+    }
+
+    .add-event {
+      font-size: 0.9rem;
+      padding: 0.4rem 1rem;
+    }
+
+    label {
+      margin-bottom: 0.15rem;
+    }
+
+    table {
+      margin-top: 0;
+    }
+
+    .after-table {
+      margin-top: 1.25rem;
+    }
+
+    .disclaimer {
+      font-size: 0.74rem;  /* fits on two lines on most phones */
     }
 
     fieldset {
@@ -216,18 +346,13 @@
 <div class="container">
 
   <h1>Imeachtaí as Gaeilge i nGaillimh</h1>
+  <p class="tagline">Féilire d'imeachtaí as Gaeilge ar fud an chontae</p>
   <p class="actions"><a class="add-event" href="#foirm">Cuir imeacht leis an liosta</a></p>
-  <p class="muted">
-    Is féidir imeacht a chlárú leis an bhfoirm ag bun an leathanaigh.<br><br>
-    Ní fhógraítear imeachtaí ar-líne anseo, nó ranganna Gaeilge a gcaithfear íoc astu.<br><br>
-    Ba cheart go mbeadh tuismitheoirí/caomhnóirí i láthair d'imeachtaí le haghaidh páistí scoile.<br><br>
-    Más gá aon rud a athrú - msh, má dhéanann tú botún, nó má bhriseann an suíomh - cuirigí rphost chuig feilire[ponc]gaillimh[ag]gmail[ponc]com. 
-    <br><br><br>
-    <i>Ní ghlacfar le freagracht as aon chur amú ama, airgid, gortú nó bás, argóintí nó croíthe briste ag eascairt ó bhotúin ar bith sa liosta thíos.</i>
-  </p>
 
   <!-- Filters -->
-  <div class="filters">
+  <section class="filter-box" aria-labelledby="filterTitle">
+    <h2 id="filterTitle">Scagaire</h2>
+    <div class="filters">
     <fieldset id="levelFilter">
       <legend>Leibhéal Gaeilge</legend>
       <label><input type="checkbox" value="Dátheangach"> Dátheangach</label>
@@ -242,10 +367,10 @@
       <label><input type="checkbox" value="Páistí bunscoile (le tuismitheoirí/caomhnóirí leo)"> Páistí bunscoile</label>
       <label><input type="checkbox" value="Páistí meánscoile (le tuismitheoirí/caomhnóirí leo)"> Páistí meánscoile</label>
       <label><input type="checkbox" value="Daoine fásta"> Daoine fásta</label>
-      <label><input type="checkbox" value="Mic léinn amháin"> Mic léinn amháin</label>
+      <label><input type="checkbox" value="Mic léinn"> Mic léinn</label>
     </fieldset>
 
-    <fieldset>
+    <fieldset class="area">
       <legend>Ceantar</legend>
       <select id="ceantarSelect">
         <option value="">Gach ceantar</option>
@@ -268,12 +393,14 @@
         <option>Tuaim</option>
       </select>
     </fieldset>
-  </div>
 
-  <!-- Apply Filter -->
-  <div class="actions">
     <button id="applyFilter">Scag</button>
-  </div>
+    </div>
+  </section>
+
+  <p class="muted disclaimer">
+    <i>Ní ghlacfar le freagracht as cur amú ama nó airgid, gortú, bás, argóintí nó croíthe briste ag eascairt as aon bhotún sa liosta.</i>
+  </p>
 
   <!-- Events Table -->
   <table id="events">
@@ -286,6 +413,12 @@
       </tr>
     </thead>
   </table>
+
+  <p class="muted after-table">
+    Ba cheart go mbeadh tuismitheoirí/caomhnóirí i láthair d'imeachtaí le haghaidh páistí scoile.<br><br>
+    Más gá aon rud a athrú - msh, má dhéanann tú botún, nó má bhriseann an suíomh - cuirigí rphost chuig feilire[ponc]gaillimh[ag]gmail[ponc]com.<br><br>
+    Ní fhógraítear imeachtaí ar-líne anseo, nó ranganna Gaeilge.
+  </p>
 
   <!-- Google Form -->
   <div class="form-wrapper" id="foirm">
@@ -301,8 +434,6 @@
 
 <script>
 const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRa8NU6x7B_AZNcibBPSbqucyEX8tTf83ejnLgtHFdaQzqh4bsRNRv38YdMaMMMTaaKQ8pZ8YthEjg5/pub?gid=2075484807&single=true&output=csv";
-
-const WEEKDAYS = ["Domh", "Luan", "Máirt", "Céad", "Déar", "Aoine", "Sath"];
 
 let allRows = [];
 let loadState = "loading";
@@ -423,11 +554,8 @@ function eventBody(row, iso) {
   tbody.className = note ? "event has-note" : "event";
   const tr = tbody.insertRow();
 
-  const [y, m, d] = iso.split("-");
-  const weekday = document.createElement("span");
-  weekday.className = "weekday";
-  weekday.textContent = WEEKDAYS[new Date(iso + "T00:00Z").getUTCDay()];
-  addCell(tr, weekday, "date-col").append(` ${d}/${m}`);
+  const [, m, d] = iso.split("-");
+  addCell(tr, `${d}/${m}`, "date-col");
 
   const title = (row["Teideal an imeachta"] || "").trim();
   if (link) {
@@ -466,7 +594,8 @@ function renderTable() {
   const ages = Array.from(document.querySelectorAll("#ageFilter input:checked")).map(i => i.value);
   const area = document.getElementById("ceantarSelect").value;
   const today = todayInIreland();
-  const list = value => (value || "").split(",").map(s => s.trim());
+  // "Mic léinn amháin" was the old name for "Mic léinn"; treat them as the same
+  const list = value => (value || "").split(",").map(s => s.trim().replace(/^Mic léinn amháin$/, "Mic léinn"));
 
   // Approved events from today onwards, soonest first
   const upcoming = allRows
