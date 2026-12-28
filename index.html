@@ -28,26 +28,26 @@
       position: relative;
       display: flow-root;
       min-height: 100vh;
-      clip-path: inset(0 round 16px); /* rounded corners */
+      clip-path: inset(0); /* trims the frame to the edge of the page */
     }
 
     html {
-      background: #fff;
+      background: #1f5135;
     }
 
     body::after {
       content: "";
       position: absolute;
-      inset: 0;
-      border: 4px solid #1f5135;
-      border-radius: 16px;
+      inset: 4px; /* thickness of the frame */
+      border-radius: 12px; /* rounded inside, square outside */
+      box-shadow: 0 0 0 24px #1f5135;
       pointer-events: none; /* taps go through to the page */
       z-index: 10;
     }
 
     @media (min-width: 601px) {
       body::after {
-        border-width: 7px; /* thicker on computers */
+        inset: 7px; /* thicker on computers */
       }
     }
 
@@ -88,6 +88,8 @@
     }
 
     h2 {
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
       margin: 0 0 0.6rem;
       font-size: 1.15rem;
       color: #1f5135;
@@ -227,6 +229,12 @@
       overflow-wrap: anywhere;
     }
 
+    /* Events that are over */
+    tbody.past td,
+    tbody.past a {
+      color: #767676;
+    }
+
     /* ---------- Form iframe ---------- */
     .form-wrapper {
       margin-top: 3rem;
@@ -235,7 +243,7 @@
 
     .form-wrapper iframe {
       width: 100%;
-      min-height: 80vh;
+      height: 2600px; /* tall enough for the whole form, so it doesn't scroll inside the page */
       border: none;
       border-radius: 6px;
     }
@@ -289,6 +297,10 @@
       font-size: 0.8rem;  /* smaller instructions */
     }
 
+    .form-wrapper iframe {
+      height: 2950px; /* questions wrap onto more lines on phones */
+    }
+
     /* Tighter gaps, so the first events show without scrolling */
     .container {
       margin-top: 0;
@@ -325,6 +337,8 @@
 
     .disclaimer {
       font-size: 0.74rem;  /* fits on two lines on most phones */
+      margin-left: -0.5rem;
+      margin-right: -0.5rem;
     }
 
     fieldset {
@@ -367,7 +381,7 @@
       <label><input type="checkbox" value="Páistí bunscoile (le tuismitheoirí/caomhnóirí leo)"> Páistí bunscoile</label>
       <label><input type="checkbox" value="Páistí meánscoile (le tuismitheoirí/caomhnóirí leo)"> Páistí meánscoile</label>
       <label><input type="checkbox" value="Daoine fásta"> Daoine fásta</label>
-      <label><input type="checkbox" value="Mic léinn"> Mic léinn</label>
+      <label><input type="checkbox" value="Mic léinn"> Mic léinn amháin</label>
     </fieldset>
 
     <fieldset class="area">
@@ -399,7 +413,7 @@
   </section>
 
   <p class="muted disclaimer">
-    <i>Ní ghlacfar le freagracht as cur amú ama nó airgid, gortú, bás, argóintí nó croíthe briste ag eascairt as aon bhotún sa liosta.</i>
+    <i>Ní ghlacfar le freagracht as cur amú ama nó airgid, gortú, bás, argóintí nó croíthe briste ag eascairt as aon bhotún sa liosta seo.</i>
   </p>
 
   <!-- Events Table -->
@@ -477,6 +491,15 @@ function todayInIreland() {
     timeZone: "Europe/Dublin", year: "numeric", month: "2-digit", day: "2-digit"
   }).formatToParts(new Date()).forEach(p => { parts[p.type] = p.value; });
   return `${parts.year}-${parts.month}-${parts.day}`;
+}
+
+// How long an event stays on the list, in grey, after its day
+const KEEP_DAYS = 7;
+
+function daysBefore(iso, days) {
+  const d = new Date(iso + "T00:00Z");
+  d.setUTCDate(d.getUTCDate() - days);
+  return d.toISOString().slice(0, 10);
 }
 
 /* ---------- Links and notes ---------- */
@@ -594,33 +617,46 @@ function renderTable() {
   const ages = Array.from(document.querySelectorAll("#ageFilter input:checked")).map(i => i.value);
   const area = document.getElementById("ceantarSelect").value;
   const today = todayInIreland();
+  const cutoff = daysBefore(today, KEEP_DAYS);
   // "Mic léinn amháin" was the old name for "Mic léinn"; treat them as the same
   const list = value => (value || "").split(",").map(s => s.trim().replace(/^Mic léinn amháin$/, "Mic léinn"));
 
-  // Approved events from today onwards, soonest first
-  const upcoming = allRows
+  // Approved events from the past week onwards, in date order
+  const listed = allRows
     .filter(row => (row.Approved || "").trim().toLowerCase() === "true")
     .map(row => ({ row, iso: isoDate(row["Dáta an imeachta"]) }))
-    .filter(e => e.iso && e.iso >= today)
+    .filter(e => e.iso && e.iso >= cutoff)
     .sort((a, b) =>
       (a.iso + normalizeTime(a.row["Am an imeachta"]))
         .localeCompare(b.iso + normalizeTime(b.row["Am an imeachta"])));
 
-  const shown = upcoming.filter(({ row }) => {
+  const shown = listed.filter(({ row }) => {
     if (levels.length && !list(row["Imeacht oiriúnach le haghaidh cén caighdeán Gaeilge?"]).some(x => levels.includes(x))) return false;
     if (ages.length && !list(row["Imeacht oiriúnach do cén aoisghrúpa?"]).some(x => ages.includes(x))) return false;
     if (area && area !== (row["Ceantar"] || "").trim()) return false;
     return true;
   });
 
-  if (!upcoming.length) {
+  if (!listed.length) {
     showMessage(table, "Níl aon imeacht ar an liosta faoi láthair. An bhfuil ceann agat? Cuir leis an liosta é!");
   } else if (!shown.length) {
     showMessage(table, "Níl imeacht ar bith a chomhlíonann na scagairí seo.");
   } else {
-    shown.forEach(({ row, iso }) => table.append(eventBody(row, iso)));
+    shown.forEach(({ row, iso }) => {
+      const tbody = eventBody(row, iso);
+      if (iso < today) tbody.classList.add("past");
+      table.append(tbody);
+    });
   }
 }
+
+/* ---------- After the form is sent ---------- */
+// The thank-you message is at the top of the form, so scroll up to it
+let formLoads = 0;
+document.querySelector("#foirm iframe").addEventListener("load", () => {
+  formLoads += 1;
+  if (formLoads > 1) document.getElementById("foirm").scrollIntoView();
+});
 
 /* ---------- Apply Filters ---------- */
 document.getElementById("applyFilter").addEventListener("click", renderTable);
