@@ -127,8 +127,21 @@
       flex: 1 1 260px;
     }
 
-    #applyFilter {
-      align-self: flex-end;
+    @media (min-width: 601px) {
+      .filters {
+        display: grid;
+        grid-template-columns: auto auto 1fr;
+        grid-template-rows: auto 1fr;
+      }
+
+      #levelFilter, #ageFilter {
+        grid-row: 1 / 3;
+      }
+
+      #applyFilter {
+        justify-self: start;
+        align-self: start;
+      }
     }
 
     legend {
@@ -223,6 +236,10 @@
       width: 1%;            /* shrink column to fit content */
     }
 
+    /* Title and address share the space 45/55, however long they are */
+    th:nth-child(2) { width: 43%; }
+    th:nth-child(4) { width: 53%; }
+
     /* Each event is its own <tbody>, so its note stays with it */
     tbody.event:nth-of-type(even) {
       background: #fafafa;
@@ -299,6 +316,7 @@
     }
 
     #applyFilter {
+      align-self: end;
       padding: 0.5rem 0;
     }
 
@@ -313,6 +331,61 @@
 
     .muted {
       font-size: 0.8rem;  /* smaller instructions */
+    }
+
+    /* Three columns: the time goes under the date */
+    @supports (grid-template-columns: subgrid) {
+      table {
+        display: grid;
+        grid-template-columns: max-content minmax(0, 45fr) minmax(0, 55fr);
+      }
+
+      thead, #events tbody, #events tr {
+        display: grid;
+        grid-template-columns: subgrid;
+        grid-column: 1 / -1;
+      }
+
+      th, td {
+        padding: 0.55rem 0.5rem;
+      }
+
+      th:nth-child(n) {
+        width: auto;
+        overflow-wrap: normal;
+      }
+
+      th.time-col { display: none; }
+
+      #events tbody { border-width: 1px 0 0; }
+
+      #events td.date-col {
+        width: auto;
+        padding-bottom: 0;
+        font-weight: 700;
+      }
+
+      td.time-col {
+        grid-area: 2 / 1;
+        width: auto;
+        padding-top: 0;
+      }
+
+      .event tr:first-child {
+        grid-template-rows: max-content 1fr;
+      }
+
+      .event td:nth-child(2):not(.note),
+      .event td:nth-child(4) {
+        grid-row: 1 / 3;
+      }
+
+      .event td:nth-child(2):not(.note) { grid-column: 2; }
+      .event td:nth-child(4) { grid-column: 3; }
+
+      td.note:first-child { display: none; }
+      td.note { grid-column: 2 / -1; }
+      #events tbody:not(.event) td { grid-column: 1 / -1; }
     }
 
     .form-wrapper iframe {
