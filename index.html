@@ -643,6 +643,7 @@ fetch(CSV_URL)
     allRows = Papa.parse(csv, { header: true, skipEmptyLines: true }).data;
     loadState = "ready";
     renderTable();
+    if (personalLink) goToForm(); // the list has just pushed the form down
   })
   .catch(err => {
     console.error(err);
@@ -743,6 +744,43 @@ function renderTable() {
     });
   }
 }
+
+/* ---------- Personal links ---------- */
+// feilire.com/#cod=...&rphost=... opens the form with those two boxes filled in.
+// The numbers are Google's own names for the boxes on the form.
+const FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSee8lpy1NaWNO3F6Cmm5YiIx-9UuZzd9gtgzOsnvk_0OYbIGQ/viewform?embedded=true";
+const EMAIL_BOX = "entry.335417736";
+const CODE_BOX = "entry.1957017420";
+
+let personalLink = false;
+
+function goToForm() {
+  document.getElementById("foirm").scrollIntoView();
+}
+
+function openPersonalForm() {
+  const link = new URLSearchParams(location.hash.slice(1));
+  const code = (link.get("cod") || "").trim();
+  if (!code) return;
+
+  personalLink = true;
+  const email = (link.get("rphost") || "").trim();
+  document.querySelector("#foirm iframe").src = FORM_URL + "&usp=pp_url"
+    + "&" + EMAIL_BOX + "=" + encodeURIComponent(email)
+    + "&" + CODE_BOX + "=" + encodeURIComponent(code);
+  goToForm();
+}
+
+window.addEventListener("hashchange", openPersonalForm);
+
+// Keep the code in the address when the button is pressed, so it can be bookmarked
+document.querySelector(".add-event").addEventListener("click", e => {
+  if (!personalLink) return;
+  e.preventDefault();
+  goToForm();
+});
+
+openPersonalForm();
 
 /* ---------- After the form is sent ---------- */
 // The thank-you message is at the top of the form, so scroll up to it
